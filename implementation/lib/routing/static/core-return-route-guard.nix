@@ -64,5 +64,111 @@ let
 
 in
 {
-  validate = _topo: true;
+  validate =
+    topo:
+    let
+      nodes = topo.nodes or { };
+      upstreamSelectorName = upstreamSelectorFor topo;
+      routeFacts = routeContext.buildFacts topo;
+      defaultUplinkSet = routeFacts.uplinkHasDefaultSet or { };
+      overlayUplinkSet = routeFacts.overlayUplinkNameSet or { };
+      tenantPrefixes = tenantIpv4ByName topo;
+      accessNodeNames = sortedUnique (
+        lib.filter (nodeName: roleOf nodes nodeName == "access") (builtins.attrNames nodes)
+      );
+      defaultUplinksForAccess =
+        accessName:
+        lib.filter
+          (uplinkName: builtins.hasAttr uplinkName defaultUplinkSet && !(builtins.hasAttr uplinkName overlayUplinkSet))
+          (defaultRoutePolicy.anyTrafficDefaultUplinksForAccess topo accessName);
+      requirements =
+        lib.concatMap
+          (
+            accessName:
+            lib.concatMap
+              (
+                tenantName:
+                lib.concatMap
+                  (
+                    uplinkName:
+                    map
+                      (coreName: {
+                        inherit accessName coreName tenantName uplinkName;
+                        prefix = tenantPrefixes.${tenantName};
+                      })
+                      (coreNamesForUplink topo routeFacts uplinkName)
+                  )
+                  (defaultUplinksForAccess accessName)
+              )
+              (lib.filter (tenantName: builtins.hasAttr tenantName tenantPrefixes) (tenantsForAccess topo accessName))
+          )
+          accessNodeNames;
+
+      routesOn =
+        coreName: ifName:
+        ifaceRoutes (((nodes.${coreName} or { }).interfaces or { }).${ifName} or { });
+
+      # Find the upstream-selector that connects to the given core
+      upstreamSelectorForCore =
+        coreName:
+        let
+          names = allUpstreamSelectorNames topo;
+          connectsToCore = name:
+            builtins.any
+              (linkName:
+                let members = link.membersOf (topo.links.${linkName} or { });
+                in builtins.elem name members && builtins.elem coreName members
+              )
+              (builtins.attrNames (topo.links or { }));
+        in
+        lib.findSingle connectsToCore null null names;
+
+      expectedLinksFor = r:
+        let
+          selector = upstreamSelectorForCore r.coreName;
+        in
+        if selector == null then [ ]
+        else coreSelectorLinks topo selector r.coreName r.uplinkName;
+      expectedRouteExists =
+        r:
+        builtins.any (ifName: builtins.any (routeMatches r.prefix) (routesOn r.coreName ifName)) (expectedLinksFor r);
+      wrongRoutes =
+        r:
+        let expected = lib.listToAttrs (map (name: { inherit name; value = true; }) (expectedLinksFor r));
+        in
+        lib.concatMap
+          (
+            ifName:
+            map
+              (route: { inherit ifName route; requirement = r; })
+              (lib.filter (routeMatches r.prefix) (routesOn r.coreName ifName))
+          )
+          (lib.filter (ifName: !(expected.${ifName} or false)) (builtins.attrNames (((nodes.${r.coreName} or { }).interfaces or { }))));
+
+      wrong = lib.concatMap wrongRoutes requirements;
+      firstWrong = if wrong == [ ] then null else builtins.head wrong;
+      missing = lib.filter (r: !(expectedRouteExists r)) requirements;
+      firstMissing = if missing == [ ] then null else builtins.head missing;
+    in
+    if upstreamSelectorName == null || requirements == [ ] then
+      true
+    else if firstWrong != null then
+      throw ''
+        network-forwarding-model: core-return-route-wrong-interface
+
+        requirement: ${formatRequirement firstWrong.requirement}
+        interface: ${firstWrong.ifName}
+        route: ${builtins.toJSON firstWrong.route}
+        expected: tenant return route must use the core-to-upstream-selector transport link
+      ''
+    else if firstMissing != null then
+      throw ''
+        network-forwarding-model: core-return-route-missing
+
+        requirement: ${formatRequirement firstMissing}
+        expectedLinks: ${builtins.concatStringsSep "," (expectedLinksFor firstMissing)}
+        expected: internet egress requires a core return route to the tenant prefix via the upstream-selector
+      ''
+    else
+      true;
 }
