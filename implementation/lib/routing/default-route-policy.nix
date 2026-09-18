@@ -23,8 +23,8 @@ let
     topo: accessName: path:
     let
       byTenant = tenantAccessUnits topo;
-      source = path.source or { };
-      sourceName = if builtins.isAttrs source && source.name != null then toString source.name else null;
+      source = if builtins.isAttrs (path.source or null) then path.source else { };
+      sourceName = if source.name or null != null then toString source.name else null;
       sourceAccess =
         if sourceName == null then
           null
