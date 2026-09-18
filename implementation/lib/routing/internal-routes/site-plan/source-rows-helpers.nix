@@ -87,10 +87,6 @@ let
   tenantReachableFromNode =
     nodeName: entry:
     let
-      _diag =
-        if (entry.owner or "") == "access-iot-srv" || (entry.owner or "") == "cobalt-iot-srv" then
-          builtins.trace ("DIAG reach owner=" + builtins.toString entry.owner + " node=" + nodeName + " scope=" + builtins.toJSON (remotePrefixFacts.uplinksByScope.${entry.owner} or null) + " access=" + builtins.toJSON (remotePrefixFacts.uplinksByAccess.${entry.owner} or null) + " onNode=" + builtins.toJSON (remotePrefixFacts.uplinksByNode.${nodeName} or null)) null
-        else null;
       node = nodes.${nodeName} or { };
       nodeRole = node.role or null;
       uplinksOnNode = remotePrefixFacts.uplinksByNode.${nodeName} or [ ];
@@ -100,9 +96,10 @@ let
       allowedUplinks =
         remotePrefixFacts.uplinksByScope.${entry.owner} or remotePrefixFacts.uplinksByAccess.${entry.owner} or [ ];
     in
-    nodeRole != "core"
+    builtins.trace ("DIAG2 owner=" + builtins.toString (entry.owner or null) + " family=" + builtins.toString (entry.family or null) + " dst=" + builtins.toString (entry.dst or null) + " node=" + nodeName + " nodeUplinks=" + builtins.toJSON uplinksOnNode + " allowed=" + builtins.toJSON allowedUplinks)
+    (nodeRole != "core"
     || uplinksOnNode == [ ]
-    || builtins.any (uplinkName: builtins.elem uplinkName allowedUplinks) uplinksOnNode;
+    || builtins.any (uplinkName: builtins.elem uplinkName allowedUplinks) uplinksOnNode);
 
   overlayAllowedOnNode =
     nodeName: entry:
