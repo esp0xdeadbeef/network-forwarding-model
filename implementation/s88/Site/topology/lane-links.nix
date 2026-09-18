@@ -33,7 +33,7 @@ in
       baseP2pPairs = lib.filter (p: builtins.isList p && builtins.length p == 2) topologyPairs;
       allowedUplinksByAccessUnit = (accessUplinks.derive { inherit site accessUnitNames compilerIndexes; }).byAccessUnit;
       allowedUplinksByScope = (accessUplinks.derive { inherit site accessUnitNames compilerIndexes; }).byScope;
-      accessUnitByTenant = builtins.trace ("DIAGLL aut=" + builtins.toJSON compilerIndexes.accessUnitByTenant + " attachments=" + builtins.toJSON (site.attachments or [])) compilerIndexes.accessUnitByTenant;
+      accessUnitByTenant = compilerIndexes.accessUnitByTenant;
       overlayNameSet = overlayNameSetFor site;
 
       # FS-210/FS-230: a public-ingress tuple whose target endpoint lives on an
