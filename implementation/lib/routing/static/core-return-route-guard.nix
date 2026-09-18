@@ -152,8 +152,6 @@ in
     in
     if upstreamSelectorName == null || requirements == [ ] then
       true
-    else if builtins.getEnv "S88_DIAG_IOTSRV" == "1" then
-      throw ("DIAG iot-srv=" + builtins.toJSON (defaultUplinksForAccess "access-iot-srv") + " reqs=" + builtins.toJSON requirements)
     else if firstWrong != null then
       throw ''
         network-forwarding-model: core-return-route-wrong-interface
