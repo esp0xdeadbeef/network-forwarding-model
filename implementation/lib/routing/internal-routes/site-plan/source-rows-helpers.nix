@@ -96,10 +96,9 @@ let
       allowedUplinks =
         remotePrefixFacts.uplinksByScope.${entry.owner} or remotePrefixFacts.uplinksByAccess.${entry.owner} or [ ];
     in
-    builtins.trace ("DIAG2 owner=" + builtins.toString (entry.owner or null) + " family=" + builtins.toString (entry.family or null) + " dst=" + builtins.toString (entry.dst or null) + " node=" + nodeName + " nodeUplinks=" + builtins.toJSON uplinksOnNode + " allowed=" + builtins.toJSON allowedUplinks)
-    (nodeRole != "core"
+    nodeRole != "core"
     || uplinksOnNode == [ ]
-    || builtins.any (uplinkName: builtins.elem uplinkName allowedUplinks) uplinksOnNode);
+    || builtins.any (uplinkName: builtins.elem uplinkName allowedUplinks) uplinksOnNode;
 
   overlayAllowedOnNode =
     nodeName: entry:
