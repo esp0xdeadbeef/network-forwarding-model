@@ -87,6 +87,10 @@ let
   tenantReachableFromNode =
     nodeName: entry:
     let
+      _diag =
+        if (entry.owner or "") == "access-iot-srv" || (entry.owner or "") == "cobalt-iot-srv" then
+          builtins.trace ("DIAG reach owner=" + builtins.toString entry.owner + " node=" + nodeName + " scope=" + builtins.toJSON (remotePrefixFacts.uplinksByScope.${entry.owner} or null) + " access=" + builtins.toJSON (remotePrefixFacts.uplinksByAccess.${entry.owner} or null) + " onNode=" + builtins.toJSON (remotePrefixFacts.uplinksByNode.${nodeName} or null)) null
+        else null;
       node = nodes.${nodeName} or { };
       nodeRole = node.role or null;
       uplinksOnNode = remotePrefixFacts.uplinksByNode.${nodeName} or [ ];
