@@ -132,8 +132,36 @@ if [[ ${#test_files[@]} -eq 0 ]]; then
 fi
 
 # --- run ---
+# SCRATCH SPACE THAT IS NOT RAM.
+#
+# A case stages whole control-plane models under `mktemp -d`: the HAT's compiled
+# CPM alone is 322 MB (measured), and FS-265-HDS-010-SDS-010-SMS-010 writes five
+# mutated copies of it for two inventories -- ~3.2 GB for one case. On a host
+# where /tmp is a tmpfs (measured here: 16 GB, RAM-backed) a four-way sweep
+# exhausts it and the failures look like anything but a full disk:
+#
+#   FS-267-HDS-010-SDS-010-SMS-010: jq: error: writing output failed:
+#     No space left on device
+#   FS-720-HDS-010-SDS-020-SMS-020: exit 1 after 1137s   (swap-thrashed)
+#
+# and one kill of the sweep left /tmp so full that the kernel reclaimed it.
+#
+# So the suite's scratch directory is chosen by PREFERENCE, not by luck: a
+# caller's TMPDIR wins (CI sets one), then a disk-backed directory under the
+# repository's own tree, and only then the platform default. Whatever is chosen
+# is exported, so `mktemp -d` in a case inherits it.
+suite_tmpdir=""
+if [[ -z "${TMPDIR:-}" || ! -d "${TMPDIR:-}" ]]; then
+  scratch_root="${repo_root}/.test-scratch"
+  if mkdir -p "${scratch_root}" 2>/dev/null && [[ -w "${scratch_root}" ]]; then
+    TMPDIR="$(mktemp -d "${scratch_root}/run.XXXXXXXX")"
+    export TMPDIR
+    suite_tmpdir="${TMPDIR}"
+  fi
+fi
+
 tmp_dir="$(mktemp -d)"
-trap 'rm -rf "${tmp_dir}"' EXIT
+trap 'rm -rf "${tmp_dir}" ${suite_tmpdir:+"${suite_tmpdir}"}' EXIT
 
 declare -A pid_to_name=()
 declare -A pid_to_log=()
