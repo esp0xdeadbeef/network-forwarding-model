@@ -6,6 +6,7 @@
 }:
 
 let
+  verdicts = import ../../../../lib/model/verdicts.nix;
   indexes = import ./contract-index.nix {
     inherit lib sortedUnique listOrEmpty attrsOrEmpty;
   };
@@ -96,7 +97,7 @@ in
             tenantsAttachedToUplink uplinkName
             ++ builtins.concatMap (
               relation:
-              if (relation.action or "allow") == "allow" && relationTargetsUplink uplinkName relation then
+              if verdicts.relationPermits relation && relationTargetsUplink uplinkName relation then
                 endpointTenantNames site (relation.from or null)
               else
                 [ ]

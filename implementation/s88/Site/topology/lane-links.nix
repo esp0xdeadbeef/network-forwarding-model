@@ -1,6 +1,7 @@
 { lib, self ? { outPath = ./.; }, ... }:
 
 let
+  verdicts = import ../../../lib/model/verdicts.nix;
   accessUplinks = import ./lane-access-uplinks.nix { inherit lib self; };
   coreUplinks = import ./lane-core-uplinks.nix { inherit lib self; };
   overlayNameSetFor = import ./overlay-name-set.nix { inherit lib self; };
@@ -75,7 +76,7 @@ in
         lib.filter
           (rel:
             builtins.isAttrs rel
-            && (rel.action or "allow") == "allow"
+            && verdicts.relationPermits rel
             && builtins.isAttrs (rel.publicIngressTupleAuthority or null))
           (
             (site.communicationContract or { }).relations

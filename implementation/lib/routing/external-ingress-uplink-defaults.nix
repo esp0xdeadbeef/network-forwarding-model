@@ -7,6 +7,7 @@
 }:
 
 let
+  verdicts = import ../model/verdicts.nix;
   graphContext = import ./graph/context.nix { inherit lib self; };
   helpers = import ./static-helpers.nix { inherit lib self; };
 in
@@ -38,7 +39,7 @@ in
 
       externalToUplinkRelations = lib.filter (
         relation:
-        (relation.action or "allow") == "allow"
+        verdicts.relationPermits relation
         && (relation.trafficType or null) == "any"
         && (relation.from.kind or null) == "external"
         && (relation.from.name or null) != null

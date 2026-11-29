@@ -1,6 +1,7 @@
 { lib, ... }:
 
 let
+  verdicts = import ../../model/verdicts.nix;
   asList =
     value:
     if value == null then [ ] else if builtins.isList value then value else [ value ];
@@ -95,7 +96,7 @@ let
     builtins.foldl'
       (
         acc: path:
-        if !(builtins.isAttrs path) || (path.action or "allow") != "allow" then
+        if !(builtins.isAttrs path) || !(verdicts.relationPermits path) then
           acc
         else
           let

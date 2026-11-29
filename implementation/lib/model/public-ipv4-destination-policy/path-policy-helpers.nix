@@ -42,7 +42,7 @@ let
 
   isBroadWanRelation =
     relation:
-    (relation.action or "allow") == "allow"
+    ((relation.action or null) == "allow" || (relation.action or null) == "accept")
     && (relation.trafficType or "any") == "any"
     && destinationUplinks (relation.to or { }) != [ ];
 

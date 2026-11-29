@@ -7,6 +7,7 @@
 }:
 
 let
+  verdicts = import ../../../../lib/model/verdicts.nix;
   trace = import (self.outPath + "/lib/trace.nix") { };
 in
 
@@ -104,7 +105,7 @@ in
 
       perPath =
         path:
-        if !(builtins.isAttrs path) || (path.action or "allow") != "allow" then
+        if !(builtins.isAttrs path) || !(verdicts.relationPermits path) then
           [ ]
         else
           let

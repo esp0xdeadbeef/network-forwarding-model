@@ -7,6 +7,12 @@
 # Returns: { diagnostics = { ... }; validPaths = [ ... ]; }
 
 let
+  # allow and accept are the same verdict, so a spelling difference must not be
+  # reported as a contradiction. An action that is absent or unknown is not a
+  # permission: it canonicalises to "drop" rather than being read as "allow".
+  canonicalVerdict =
+    action:
+    if action == "allow" || action == "accept" then "accept" else "drop";
   clean = v: if v == null then null else builtins.replaceStrings [ " " ] [ "" ] (toString v);
 
   # uniqueBy is not available in all nixpkgs versions; define it locally.
@@ -63,19 +69,19 @@ let
         contractContradiction = false;
       }
     # SN2: Path action contradicts relation action
-    else if (path.action or "allow") != (matchedRel.action or "allow") then
+    else if canonicalVerdict (path.action or null) != canonicalVerdict (matchedRel.action or null) then
       {
         id = "traffic-path-contradiction-diagnostic::${toString idx}";
         severity = "error";
         message =
           "traffic path \"${toString (path.relationId or "<no-relationId>")}\""
-          + " action=${toString (path.action or "allow")}"
-          + " contradicts relation action=${toString (matchedRel.action or "allow")}";
+          + " action=${toString (path.action or "<unset>")}"
+          + " contradicts relation action=${toString (matchedRel.action or "<unset>")}";
         relatedPath = path.relationId or null;
         missingEvidence = false;
         contractContradiction = true;
-        pathAction = path.action or "allow";
-        relationAction = matchedRel.action or "allow";
+        pathAction = canonicalVerdict (path.action or null);
+        relationAction = canonicalVerdict (matchedRel.action or null);
       }
     else
       null;
@@ -85,7 +91,7 @@ let
     let
       matchedRel = findMatchingRelation path relations;
     in
-    matchedRel != null && (path.action or "allow") == (matchedRel.action or "allow");
+    matchedRel != null && canonicalVerdict (path.action or null) == canonicalVerdict (matchedRel.action or null);
 
 in
 {
