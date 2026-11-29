@@ -191,6 +191,12 @@
               output = payload;
             };
 
+          # The forwarding model owns the verdict, because it owns the
+          # reachability graph. `relationVerdicts.project` combines a relation's
+          # modeled action with NFM's validated paths, so a downstream stage
+          # projects the answer instead of re-deciding it from a raw string.
+          relationVerdicts = import ./implementation/lib/model/relation-verdicts.nix;
+
           build = args: model args;
 
           buildFromCompilerInputs =

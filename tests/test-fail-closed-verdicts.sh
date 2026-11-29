@@ -58,4 +58,44 @@ if [[ -n "${fail_open}" ]]; then
   fail "an NFM source still defaults an absent action to allow"
 fi
 
-echo "PASS nfm-fail-closed-verdicts: allow/accept permit, absent and unknown deny"
+# --- 2. the forwarding model owns the path-backed verdict ----------------
+# A permission needs both halves: the relation says allow/accept AND NFM
+# validated a path for it. Either alone is not a permission.
+nix eval --impure --json --expr "
+  let v = import ${repo_root}/implementation/lib/model/relation-verdicts.nix;
+      relations = [
+        { id = \"allow-with-path\"; action = \"allow\"; }
+        { id = \"accept-with-path\"; action = \"accept\"; }
+        { id = \"allow-no-path\"; action = \"allow\"; }
+        { id = \"deny-with-path\"; action = \"deny\"; }
+        { id = \"absent-with-path\"; }
+        { id = \"allow-contradicted\"; action = \"allow\"; }
+      ];
+      trafficPaths = [
+        { relationId = \"allow-with-path\"; action = \"allow\"; }
+        { relationId = \"accept-with-path\"; action = \"accept\"; }
+        { relationId = \"deny-with-path\"; action = \"deny\"; }
+        { relationId = \"absent-with-path\"; action = \"allow\"; }
+        { relationId = \"allow-contradicted\"; action = \"deny\"; }
+      ];
+  in (v.project { inherit relations trafficPaths; }).permits
+" > /tmp/nfm-path-verdicts.json || fail "could not evaluate the path-backed verdicts"
+
+python3 - /tmp/nfm-path-verdicts.json <<'PYBACKED' || fail "a permission is granted without both halves"
+import json, sys
+d = json.load(open(sys.argv[1]))
+expected = {
+  "allow-with-path": True,
+  "accept-with-path": True,
+  "allow-no-path": False,
+  "deny-with-path": False,
+  "absent-with-path": False,
+  "allow-contradicted": False,
+}
+bad = {k: (v, expected[k]) for k, v in d.items() if v != expected[k]}
+if bad:
+    for k, (got, want) in bad.items(): print(f"  {k}: {got}, expected {want}", file=sys.stderr)
+    raise SystemExit(1)
+PYBACKED
+
+echo "PASS nfm-fail-closed-verdicts: allow/accept permit, absent and unknown deny, a permission needs a validated path"
