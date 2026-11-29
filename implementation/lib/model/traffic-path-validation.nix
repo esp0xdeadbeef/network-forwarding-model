@@ -80,8 +80,18 @@ let
         relatedPath = path.relationId or null;
         missingEvidence = false;
         contractContradiction = true;
+        # BOTH SPELLINGS, BECAUSE A DIAGNOSTIC IS READ BY A HUMAN.
+        #
+        # `pathAction`/`relationAction` are canonical verdicts (`accept`, `drop`, ...) -- the form the
+        # rest of the model uses for comparison. A reader diagnosing the contradiction needs the words
+        # that were actually written in the contract (`allow`, `reject`), so those are preserved next
+        # to the canonical forms instead of being lost. CI caught the absence: the FS-500-020 case
+        # asserts the diagnostic names `allow` vs `reject`, and the emitted record only carried
+        # `accept` vs `drop`.
         pathAction = canonicalVerdict (path.action or null);
         relationAction = canonicalVerdict (matchedRel.action or null);
+        pathActionInput = path.action or null;
+        relationActionInput = matchedRel.action or null;
       }
     else
       null;

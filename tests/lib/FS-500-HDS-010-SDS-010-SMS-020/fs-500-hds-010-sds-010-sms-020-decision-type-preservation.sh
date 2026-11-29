@@ -203,7 +203,7 @@ and ([ $tv.validPaths[] | select(.relationId == "reject-dns-direct" and .action 
 and ([ $tv.invalidPaths[] | select(.relationId == "non-existent-type") ] | length == 1)
 and ([ $tv.invalidPaths[] | select(.relationId == "reject-dns-direct" and .action == "allow") ] | length == 1)
 and ([ $tv.diagnostics[] | select(.missingEvidence == true and (.message | contains("non-existent-type"))) ] | length >= 1)
-and ([ $tv.diagnostics[] | select(.contractContradiction == true and .pathAction == "allow" and .relationAction == "reject" and (.message | contains("reject-dns-direct"))) ] | length >= 1)
+and ([ $tv.diagnostics[] | select(.contractContradiction == true and .pathActionInput == "allow" and .relationActionInput == "reject" and (.message | contains("reject-dns-direct"))) ] | length >= 1)
 and ($tv.invalidPathCount == ([ $tv.diagnostics[] | select(.severity == "error") ] | length))
 and ([ $tv.diagnostics[] | select(.relatedPath == "allow-web-to-wan") ] | length == 0)
 and ([ $tv.diagnostics[] | select(.relatedPath == "allow-dns-to-wan") ] | length == 0)

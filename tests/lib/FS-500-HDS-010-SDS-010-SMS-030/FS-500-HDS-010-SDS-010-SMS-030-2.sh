@@ -182,10 +182,10 @@ and ([ $tv.validPaths[] | select(.relationId == "reject-db-to-wan" and .action =
 and ([ $tv.invalidPaths[] | select(.relationId == "non-existent-allow") ] | length == 1)
 and ([ $tv.invalidPaths[] | select(.relationId == "reject-db-to-wan" and .action == "allow") ] | length == 1)
 and ([ $tv.diagnostics[] | select(.missingEvidence == true and (.message | contains("non-existent-allow"))) ] | length >= 1)
-and ([ $tv.diagnostics[] | select(.contractContradiction == true and .pathAction == "allow" and .relationAction == "reject" and (.message | contains("reject-db-to-wan"))) ] | length >= 1)
+and ([ $tv.diagnostics[] | select(.contractContradiction == true and .pathActionInput == "allow" and .relationActionInput == "reject" and (.message | contains("reject-db-to-wan"))) ] | length >= 1)
 and ($tv.invalidPathCount == ([ $tv.diagnostics[] | select(.severity == "error") ] | length))
 and ([ $tv.diagnostics[] | select(.relatedPath == "allow-app-to-wan") ] | length == 0)
-and ([ $tv.diagnostics[] | select(.relatedPath == "reject-db-to-wan" and .contractContradiction == true and .pathAction == "allow" and .relationAction == "reject") ] | length == 1)
+and ([ $tv.diagnostics[] | select(.relatedPath == "reject-db-to-wan" and .contractContradiction == true and .pathActionInput == "allow" and .relationActionInput == "reject") ] | length == 1)
 JQ
 
 jq -e -f "${jq_filter}" "${output_json}" >/dev/null || {
