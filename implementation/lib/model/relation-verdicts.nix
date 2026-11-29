@@ -15,9 +15,26 @@
 #   * the relation says `allow`/`accept` (an explicit permission), and
 #   * a validated traffic path exists for that relation (it is reachable).
 #
-# Either half alone is not a permission. This module publishes the combined
-# answer so downstream stages project it instead of re-deciding it from a raw
-# string.
+# Either half alone is not a permission, AND the two are not interchangeable.
+# FS-323 requires them as two independent facts:
+#
+#   "A permitted flow whose route is absent is a broken reachability fact and
+#    shall fail under FS-381; the permission shall not be reinterpreted as a
+#    routing instruction. A layer that finds one fact without the other shall
+#    report the missing fact against the owning layer. It shall not synthesise
+#    the missing fact from the one it has, and shall not resolve the asymmetry
+#    with a default."
+#
+# So this module never combines them into one verdict. It publishes:
+#
+#   * `permission`  -- the modeled permission, deny-by-default, independent of
+#                      routes. This is the only field a consumer may treat as a
+#                      grant, and the only one CPM projects.
+#   * `pathBacked`  -- whether reachability evidence exists for the relation.
+#   * `unroutablePermissions` -- permitted relations with no validated path.
+#                      These are reachability DEFECTS to be reported against the
+#                      owning layer, never silently denied: refusing them here
+#                      would present a missing route as a policy decision.
 #
 # FAIL-CLOSED: an absent, unknown or misspelled action is not a permission, and
 # a relation with no validated path is not a permission.
@@ -87,9 +104,11 @@ let
       inherit id;
       verdict = relationVerdict;
       inherit pathBacked;
-      # The single answer downstream stages may project. A permission needs both
-      # the modeled allow and a validated path.
-      permits = relationVerdict == "accept" && pathBacked;
+      # The modeled permission. Deny-by-default, and deliberately independent of
+      # pathBacked: reachability and permission are separate facts (FS-323).
+      permission = relationVerdict == "accept";
+      # Permitted but unroutable: a reachability defect, reported separately.
+      unroutable = relationVerdict == "accept" && !pathBacked;
     };
 
   project =
@@ -108,11 +127,16 @@ let
           value = entry;
         }) keep
       );
-      permits = builtins.listToAttrs (
+      permission = builtins.listToAttrs (
         map (entry: {
           name = entry.id;
-          value = entry.permits;
+          value = entry.permission;
         }) keep
+      );
+      # Permitted relations with no validated path. A consumer must report these
+      # as reachability defects (FS-381); it must not turn them into denies.
+      unroutablePermissions = map (entry: entry.id) (
+        builtins.filter (entry: entry.unroutable) keep
       );
     };
 in

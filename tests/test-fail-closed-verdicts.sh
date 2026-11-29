@@ -78,24 +78,32 @@ nix eval --impure --json --expr "
         { relationId = \"absent-with-path\"; action = \"allow\"; }
         { relationId = \"allow-contradicted\"; action = \"deny\"; }
       ];
-  in (v.project { inherit relations trafficPaths; }).permits
-" > /tmp/nfm-path-verdicts.json || fail "could not evaluate the path-backed verdicts"
+  in (v.project { inherit relations trafficPaths; })
+" > /tmp/nfm-path-verdicts.json || fail "could not evaluate the relation verdicts"
 
-python3 - /tmp/nfm-path-verdicts.json <<'PYBACKED' || fail "a permission is granted without both halves"
+python3 - /tmp/nfm-path-verdicts.json <<'PYBACKED' || fail "reachability and permission are conflated"
 import json, sys
 d = json.load(open(sys.argv[1]))
-expected = {
+# FS-323: permission is independent of reachability. A permitted flow with no
+# route is still permitted -- it is a reachability defect, reported separately.
+expected_permission = {
   "allow-with-path": True,
   "accept-with-path": True,
-  "allow-no-path": False,
+  "allow-no-path": True,      # permission does not depend on the route
   "deny-with-path": False,
   "absent-with-path": False,
-  "allow-contradicted": False,
+  "allow-contradicted": True, # the path defect is reported, not a deny
 }
-bad = {k: (v, expected[k]) for k, v in d.items() if v != expected[k]}
+bad = {k: (v, expected_permission[k]) for k, v in d["permission"].items() if v != expected_permission[k]}
 if bad:
-    for k, (got, want) in bad.items(): print(f"  {k}: {got}, expected {want}", file=sys.stderr)
+    for k, (got, want) in bad.items(): print(f"  permission[{k}]: {got}, expected {want}", file=sys.stderr)
+    raise SystemExit(1)
+# The asymmetry must be reported, not resolved by denying.
+expected_unroutable = {"allow-no-path", "allow-contradicted"}
+got_unroutable = set(d["unroutablePermissions"])
+if got_unroutable != expected_unroutable:
+    print(f"  unroutablePermissions: {sorted(got_unroutable)}, expected {sorted(expected_unroutable)}", file=sys.stderr)
     raise SystemExit(1)
 PYBACKED
 
-echo "PASS nfm-fail-closed-verdicts: allow/accept permit, absent and unknown deny, a permission needs a validated path"
+echo "PASS nfm-fail-closed-verdicts: allow/accept permit, absent and unknown deny, permission stays independent of reachability"
