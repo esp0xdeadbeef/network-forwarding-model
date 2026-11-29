@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: RTM-GUARD-NFM-FS-310-HDS-030-SDS-010-SMS-110-FAIL-CLOSED-VERDICTS-001
 # GAMP-SCOPE: construction-test
 #
 # Fail-closed verdicts in the forwarding model.
