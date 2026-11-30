@@ -1,7 +1,7 @@
 { lib, self ? { outPath = ./.; }, ... }:
 
 let
-  verdicts = import ../../../lib/model/verdicts.nix;
+  verdicts = import (self.outPath + "/implementation/lib/model/verdicts.nix");
   accessUplinks = import ./lane-access-uplinks.nix { inherit lib self; };
   coreUplinks = import ./lane-core-uplinks.nix { inherit lib self; };
   overlayNameSetFor = import ./overlay-name-set.nix { inherit lib self; };

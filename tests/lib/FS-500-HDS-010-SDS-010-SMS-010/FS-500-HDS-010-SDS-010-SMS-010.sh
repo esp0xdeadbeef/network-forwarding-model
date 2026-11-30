@@ -226,11 +226,17 @@ jq -e '
                  and (.message | contains("non-existent-relation")))
       ] | length >= 1)
 
-  # SN2 diagnostic: contractContradiction=true for action mismatch
+  # SN2 diagnostic: contractContradiction=true for action mismatch.
+  # The diagnostic carries both spellings: the canonical verdict the model
+  # compares on (pathAction/relationAction) and the words the contract wrote
+  # (pathActionInput/relationActionInput). This case asserts both, so the
+  # record cannot drift to one spelling and stay green.
   and ([ $tv.diagnostics[]
         | select(.contractContradiction == true
-                 and .pathAction == "allow"
-                 and .relationAction == "reject"
+                 and .pathAction == "accept"
+                 and .relationAction == "drop"
+                 and .pathActionInput == "allow"
+                 and .relationActionInput == "reject"
                  and (.message | contains("reject-tenantb-to-wan")))
       ] | length >= 1)
 

@@ -50,6 +50,7 @@ let
   nat66Egress = import ./semantic-node/nat66-egress.nix {
     inherit
       lib
+      self
       sortedUnique
       listOrEmpty
       attrsOrEmpty
@@ -58,6 +59,7 @@ let
   nat44Egress = import ./semantic-node/nat44-egress.nix {
     inherit
       lib
+      self
       sortedUnique
       listOrEmpty
       attrsOrEmpty

@@ -1,7 +1,7 @@
-{ lib, ... }:
+{ lib, self ? { outPath = ./.; }, ... }:
 
 let
-  verdicts = import ../../model/verdicts.nix;
+  verdicts = import (self.outPath + "/implementation/lib/model/verdicts.nix");
   asList =
     value:
     if value == null then [ ] else if builtins.isList value then value else [ value ];

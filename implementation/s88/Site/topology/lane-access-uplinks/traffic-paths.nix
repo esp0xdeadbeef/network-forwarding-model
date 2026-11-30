@@ -7,7 +7,7 @@
 }:
 
 let
-  verdicts = import ../../../../lib/model/verdicts.nix;
+  verdicts = import (self.outPath + "/implementation/lib/model/verdicts.nix");
   trace = import (self.outPath + "/lib/trace.nix") { };
 in
 
