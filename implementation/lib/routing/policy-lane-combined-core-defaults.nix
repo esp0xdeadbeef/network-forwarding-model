@@ -89,6 +89,18 @@ rec {
             )
           )
         );
+
+      # The access node for a scope group, taken from the lanes themselves so
+      # the spelling matches every other producer. Falls back to the scope only
+      # if a lane carries no access metadata at all.
+      laneAccessNameFor =
+        group: scope:
+        let
+          names = builtins.filter (n: n != null) (
+            map (laneLinkName: (laneMeta links.${laneLinkName}).access or null) group
+          );
+        in
+        if names == [ ] then toString scope else toString (builtins.head names);
     in
     builtins.foldl'
       (
@@ -145,8 +157,22 @@ rec {
                 epsTo4 = map (entry: entry.epTo) coreEntries4;
                 epsTo6 = map (entry: entry.epTo) coreEntries6;
                 multipathAuthority = "${toString access}-default";
+                # `lane.access` NAMES THE REALIZED ACCESS NODE, NOT THE SCOPE.
+                #
+                # Grouping these defaults by scope is deliberate (FS-171/FS-481:
+                # one ECMP selection per source scope), but the scope name is a
+                # tenant ("admin"), while every other producer writes the access
+                # node ("s-router-access-admin"). Publishing the scope here gave
+                # one modelled exit two spellings, so consumers that key on
+                # `lane.access` saw two different accesses and the per-lane
+                # parity checks failed:
+                #   FS-540-HDS-010-SDS-010-SMS-045 preferred-uplink-defaults
+                #   FS-380-HDS-020-SDS-010-SMS-050
+                # The lane's own metadata already carries the access node, and
+                # every lane in the group belongs to the same scope, so the
+                # first one supplies it.
                 lane = {
-                  access = toString access;
+                  access = laneAccessNameFor accessUplinkEntry.group access;
                   uplink = null;
                   inherit uplinks;
                 };
