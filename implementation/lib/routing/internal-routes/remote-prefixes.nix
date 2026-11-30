@@ -2,7 +2,7 @@
 
 let
   helpers = import (self.outPath + "/implementation/lib/routing/static-helpers.nix") { inherit lib self; };
-  overlayScope = import ./overlay-scope.nix { inherit lib; };
+  overlayScope = import ./overlay-scope.nix { inherit lib self; };
   nodeFacts = import ./remote-prefixes/node-facts.nix { inherit lib; };
   linkFactsBuilder = import ./remote-prefixes/link-facts.nix { inherit lib self; };
   routeEntriesBuilder = import ./remote-prefixes/route-entries.nix { inherit lib self; };

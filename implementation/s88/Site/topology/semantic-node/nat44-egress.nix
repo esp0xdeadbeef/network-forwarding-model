@@ -1,12 +1,15 @@
 {
   lib,
+  self ? {
+    outPath = ./.;
+  },
   sortedUnique,
   listOrEmpty,
   attrsOrEmpty,
 }:
 
 let
-  verdicts = import ../../../../lib/model/verdicts.nix;
+  verdicts = import (self.outPath + "/implementation/lib/model/verdicts.nix");
   normalizedTenants =
     site:
     let

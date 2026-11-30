@@ -7,7 +7,7 @@
 }:
 
 let
-  verdicts = import ../model/verdicts.nix;
+  verdicts = import (self.outPath + "/implementation/lib/model/verdicts.nix");
   graphContext = import ./graph/context.nix { inherit lib self; };
   helpers = import ./static-helpers.nix { inherit lib self; };
 in
