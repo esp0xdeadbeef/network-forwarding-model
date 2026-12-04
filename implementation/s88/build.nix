@@ -4,7 +4,12 @@
 let
   trace = import (self.outPath + "/lib/trace.nix") { };
 
-  config = input;
+  # FS-172-HDS-020-SDS-010-SMS-010: the canonical-input boundary is the one
+  # declared reader under lib/boundary/, so the audited read set and the
+  # declaration are the same set. An undeclared input field is not copied.
+  boundaryInput = import (self.outPath + "/lib/boundary/compiler-input.nix") { inherit lib self; };
+
+  config = boundaryInput.project input;
 
   normalizeSites = import (self.outPath + "/compiler-input/sites/build.nix") { inherit lib self; };
   normalizedSitesByEnterprise = trace.emit "build:normalize-sites" (normalizeSites { inherit config; });
