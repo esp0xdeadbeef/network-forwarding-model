@@ -68,6 +68,7 @@ let
     // lib.optionalAttrs (site ? services) { services = site.services; }
     // lib.optionalAttrs (site ? siteId) { siteId = site.siteId; }
     // lib.optionalAttrs (site ? siteName) { siteName = site.siteName; }
+    // lib.optionalAttrs (site ? sourceAudit) { sourceAudit = site.sourceAudit; }
     // lib.optionalAttrs (site ? tenants) { tenants = site.tenants; }
     // lib.optionalAttrs (site ? topology) { topology = site.topology; }
     // lib.optionalAttrs (site ? trafficPaths) { trafficPaths = site.trafficPaths; }

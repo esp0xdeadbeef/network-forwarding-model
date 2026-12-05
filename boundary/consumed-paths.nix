@@ -63,6 +63,11 @@
   { pointer = "site.overlayAttachments"; fs = "FS-460"; why = "the modeled overlay participant attachments"; }
   { pointer = "site.overlayAddressPools"; fs = "FS-470"; why = "the modeled overlay IPAM authority the overlay path consumes"; }
 
+  # FS-173 Layer Boundary Contract: the compiler's per-object source audit is
+  # the upstream reference this layer carries, so an emitted forwarding object
+  # still resolves to the compiler object and intent object it came from.
+  { pointer = "site.sourceAudit"; fs = "FS-173"; why = "the compiler per-object source audit carried into the forwarding model as the emitted objects' upstream reference"; }
+
   # FS-540 Recursive Domain Name System Relationship Binding.
   { pointer = "site.dns"; fs = "FS-540"; why = "the modeled recursive DNS relationship"; }
   { pointer = "site.recursiveDnsIntent"; fs = "FS-540"; why = "the legacy recursive DNS intent key the input normalizer migrates"; }

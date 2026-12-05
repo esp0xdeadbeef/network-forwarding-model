@@ -35,13 +35,35 @@ let
   # every field this layer needs (relations, topology, transport overlays,
   # addressPools, dns); a missing field is an upstream canonical-contract gap,
   # not a license to read raw intent.
+  # FS-173-HDS-010-SDS-010-SMS-020: the allowed input class is closed. The
+  # forwarding model consumes compiler output (or the normalized enterprise form
+  # that IS this layer's output). A raw intent, an inventory tree, or a renderer
+  # artifact used to fall through to `{ }` and produce an empty model, which is
+  # a silent accept of a foreign class. Name the expected class and the class
+  # received instead of emitting nothing.
+  inputClass =
+    if config ? sites then
+      "compiler-output"
+    else if config ? enterprise then
+      "forwarding-model"
+    else if config ? realization then
+      "inventory"
+    else if config ? renderedHost || config ? renderedNetworks || config ? canonicalSites then
+      "renderer-output"
+    else
+      "intent";
+
   explicitSitesByEnterprise =
     if config ? sites then
       config.sites
     else if config ? enterprise then
       builtins.mapAttrs (_: enterpriseValue: enterpriseValue.site or { }) config.enterprise
     else
-      { };
+      throw (
+        "E_NFM_INPUT_CLASS: /: network-forwarding-model consumes compiler output "
+        + "(a value with `sites`); it received class '${inputClass}'. Raw intent, raw "
+        + "inventory, and renderer output are rejected inputs (FS-173)."
+      );
 
   allEnterpriseNames = builtins.attrNames explicitSitesByEnterprise;
 
