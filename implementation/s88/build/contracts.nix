@@ -29,26 +29,32 @@
   normalization.site = {
     addressPools = {
       derived = true;
+      stage = "internal-normalized";
       source = "site.addressPools or site.pools";
     };
     domains.tenants = {
       derived = true;
+      stage = "internal-normalized";
       source = "site.domains.tenants or site.ownership.prefixes[kind=tenant]";
     };
     domains.externals = {
       derived = true;
+      stage = "internal-normalized";
       source = "site.domains.externals or site.policy.interfaceTags[external-*]";
     };
     attachments = {
       derived = true;
+      stage = "internal-normalized";
       source = "site.attachments or site.topology.nodes.*.attachments";
     };
     roles = {
       derived = true;
+      stage = "internal-normalized";
       source = "site.topology.nodes.*.role or site.nodes.*.role or site.units.*.role or site.forwardingSemantics";
     };
     policy.interfaceTags = {
       derived = true;
+      stage = "internal-normalized";
       source = "site.policy.interfaceTags merged with site.attachments and site.domains";
     };
     transit.nodePairOrdering = {
