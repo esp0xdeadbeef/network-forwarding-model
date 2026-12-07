@@ -34,7 +34,10 @@
 pin_nixpkgs() {
   local repo_root="${1:?pin_nixpkgs: repository root required}"
   local pin
-  pin="$(nix eval --raw --impure --expr \
+  # READ-ONLY: this is a path-flake evaluation, and the focused-only runs do not
+  # have the CI wrapper that adds the flag. A stale lock must make the case fail,
+  # not be refreshed as a side effect of reading the pin.
+  pin="$(nix eval --no-write-lock-file --raw --impure --expr \
     "(builtins.getFlake \"path:${repo_root}\").inputs.nixpkgs.outPath")" || {
     printf 'pinned-nixpkgs: cannot read the nixpkgs pin from %s/flake.lock\n' "${repo_root}" >&2
     return 1
