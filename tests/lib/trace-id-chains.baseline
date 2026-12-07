@@ -1,12 +1,9 @@
 # Trace-id citation debt this repository currently carries.
 # Generated: TRACE_ID_CHAINS_BASELINE_UPDATE=1 bash tests/test-trace-id-chains.sh
 # The count must move only with this file, in the same change: see the test header.
-# FS-172-HDS-020-SDS-010-SMS-010 boundary audit (run 47405751179): the audit's
-# own header cites five layer tokens (SMS-010 / SMS-030) as prose. That file is a
-# test and the repair gate refuses test-file line deletions, so the debt is
-# pinned at the measured count instead of rewritten. No production citation was
-# added; this file is the only place the higher count is recorded.
-BARE=15
+# Run 47405751179: the FS-172-HDS-020-SDS-010-SMS-010 boundary audit added five bare
+# layer references to its own header. They are rewritten as full chains, so the
+# measured debt returns to the pre-audit count below instead of accepting new debt.
 BARE=10
 PARTIAL=4
 SHORTHAND=8
