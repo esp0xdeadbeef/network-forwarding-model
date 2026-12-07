@@ -255,13 +255,32 @@ jobs:
           if "list" not in jobs.get("test", {}).get("needs", []):
               failures.append("test does not declare `needs: list`")
 
+          # --- 3. no workflow step writes the tracked lock ---------------------------
+          # A drift check needs today's GRAPH, not a modified file in the checkout.
+          # `nix flake update` writes flake.lock; `--output-lock-file` puts it in
+          # scratch instead. Copying a lock into a sibling is the same write. Both
+          # are the invariant this workflow's test jobs already assert at run time,
+          # moved to a static gate so a regression fails before any job runs.
+          for m in re.finditer(r'^\s*nix flake (?:update|lock)\b([^\n]*)$', text, re.M):
+              line = m.group(0).strip()
+              rest = m.group(1)
+              if '--output-lock-file' not in rest and '--no-write-lock-file' not in rest:
+                  failures.append(
+                      f"{line}: flake update/lock writes the tracked lock; "
+                      f"write a scratch lock with --output-lock-file"
+                  )
+          for m in re.finditer(r'^\s*cp\s+[^\n#]*flake\.lock[^\n#]*$', text, re.M):
+              failures.append(
+                  f"{m.group(0).strip()}: copying a lock into a checkout is a lock write"
+              )
+
           if failures:
               print("FAIL FLAKE-GATE: the workflow does not gate tests behind the flake check", file=sys.stderr)
               for f in failures:
                   print(f"  - {f}", file=sys.stderr)
               print("  A green badge must mean the tests ran, not that the flake evaluates.", file=sys.stderr)
               sys.exit(1)
-          print("PASS FLAKE-GATE: one workflow; flake-check + flake-drift -> list -> test")
+          print("PASS FLAKE-GATE: one workflow; flake-check + flake-drift -> list -> test; no step writes a tracked lock")
           CHECK
 
 
@@ -477,10 +496,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          nix flake update
-          git --no-pager diff --stat -- flake.lock || true
+          # THE DRIFT GATE MUST NOT WRITE THE TRACKED LOCK.
+          #
+          # `nix flake update` rewrites flake.lock in the checkout. The gate only
+          # needs today's GRAPH, not a modified file: `--output-lock-file` puts it
+          # in scratch, and the check below reads that scratch lock while keeping
+          # the tracked one untouched. The diff is still printed so an operator can
+          # see what the nightly lock bump would change.
+          today_lock="${RUNNER_TEMP}/flake-today.lock"
+          nix flake update --output-lock-file "${today_lock}"
+          git --no-pager diff --no-index --stat -- flake.lock "${today_lock}" || true
       - name: "Evaluate against today's fleet"
-        run: nix flake check --no-write-lock-file --no-build -L --show-trace
+        shell: bash
+        run: |
+          set -euo pipefail
+          nix flake check --no-write-lock-file \
+            --reference-lock-file "${RUNNER_TEMP}/flake-today.lock" \
+            --no-build -L --show-trace
 
   list:
     name: "list tests"
