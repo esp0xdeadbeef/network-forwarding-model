@@ -46,4 +46,37 @@ check "override after the main ref, --override-input=name" \
 check "override after the main ref, --override-input name" \
   --override-input network-override "path:${override}"
 
-echo "PASS flake-archive-offline keeps the main ref for path overrides"
+# THE FALLBACK IS STILL A NIX EVALUATION.
+#
+# When the main ref is not a checkout the helper cannot answer from siblings and
+# delegates to `nix flake archive`. That path must carry the read-only flag: a
+# caller's `--override-input ... path:` is exactly the evaluation Nix can use to
+# refresh flake.lock from a warm cache while the network is closed. A fake nix
+# records the argv, so this asserts the flag without needing a store or network.
+fake_bin="${tmp_dir}/bin"
+mkdir -p "${fake_bin}"
+cat >"${fake_bin}/nix" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"${FAKE_NIX_ARGS:?}"
+printf '%s\n' '{"inputs":{},"path":"fake"}'
+SH
+chmod +x "${fake_bin}/nix"
+args_file="${tmp_dir}/fallback-args.txt"
+if ! PATH="${fake_bin}:${PATH}" FAKE_NIX_ARGS="${args_file}" \
+     "${helper}" --json "path:${tmp_dir}/not-a-checkout" \
+       --override-input=network-override "path:${override}" >/dev/null; then
+  echo "FAIL fallback: helper did not delegate to nix" >&2
+  exit 1
+fi
+if ! grep -Fx -- --no-write-lock-file "${args_file}" >/dev/null; then
+  echo "FAIL fallback: nix flake archive did not receive --no-write-lock-file" >&2
+  sed 's/^/  /' "${args_file}" >&2
+  exit 1
+fi
+if [[ "$(sed -n '1p' "${args_file}")" != flake || "$(sed -n '2p' "${args_file}")" != archive ]]; then
+  echo "FAIL fallback: helper did not delegate to 'nix flake archive'" >&2
+  sed 's/^/  /' "${args_file}" >&2
+  exit 1
+fi
+
+echo "PASS flake-archive-offline keeps the main ref for path overrides and stays lock-file read-only"
