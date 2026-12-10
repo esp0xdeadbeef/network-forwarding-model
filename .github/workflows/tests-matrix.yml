@@ -2757,16 +2757,26 @@ jobs:
           set -uo pipefail
           failures=0
           workspace="$(dirname "$GITHUB_WORKSPACE")"
+          # EVERY LOCK, NOT ONLY THE CHECKOUT ROOT. A fixture flake under
+          # tests/fixtures can be evaluated with a path override too, and Nix
+          # writes its lock beside that fixture. The root-only pathspec reported
+          # such a write as clean. :(glob)**/flake.lock matches the root lock as
+          # well as every nested one.
+          lock_pathspec=':(glob)**/flake.lock'
           check_lock() {
             local repo="$1" label="$2"
             [[ -d "${repo}/.git" ]] || return 0
-            if ! git -C "${repo}" diff --quiet HEAD -- flake.lock 2>/dev/null; then
-              echo "::error file=${label}/flake.lock::${label}: the test rewrote a tracked flake.lock"
-              git -C "${repo}" diff HEAD -- flake.lock | head -60 || true
+            if ! git -C "${repo}" diff --quiet HEAD -- "${lock_pathspec}" 2>/dev/null; then
+              echo "::error file=${label}::${label}: the test rewrote a tracked flake.lock"
+              git -C "${repo}" diff --name-only HEAD -- "${lock_pathspec}" 2>/dev/null \
+                | sed 's/^/  rewritten: /' || true
+              git -C "${repo}" diff HEAD -- "${lock_pathspec}" | head -60 || true
               failures=$((failures + 1))
             fi
-            if [[ -n "$(git -C "${repo}" ls-files --others -- flake.lock 2>/dev/null)" ]]; then
-              echo "::error file=${label}/flake.lock::${label}: the test created an untracked flake.lock"
+            if [[ -n "$(git -C "${repo}" ls-files --others -- "${lock_pathspec}" 2>/dev/null)" ]]; then
+              echo "::error file=${label}::${label}: the test created an untracked flake.lock"
+              git -C "${repo}" ls-files --others -- "${lock_pathspec}" 2>/dev/null \
+                | sed 's/^/  created: /' || true
               failures=$((failures + 1))
             fi
           }

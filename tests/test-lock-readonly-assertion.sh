@@ -32,21 +32,41 @@ import sys
 import textwrap
 
 workflow, out = map(pathlib.Path, sys.argv[1:3])
-text = workflow.read_text()
-match = re.search(
-    r'(?ms)^      - name: "Assert no test rewrote a flake\.lock"\n'
-    r'(?:        .*\n)*?'
-    r'        run: \|\n'
-    r'(.*?)'
-    r'(?=^      - name:|^  [a-z][a-z-]*:|\Z)',
-    text,
-)
-if not match:
+lines = workflow.read_text().splitlines()
+target = '      - name: "Assert no test rewrote a flake.lock"'
+try:
+    start = lines.index(target)
+except ValueError:
     raise SystemExit(
         "cannot find the post-run flake.lock assertion in "
         ".github/workflows/tests-matrix.yml"
     )
-out.write_text(textwrap.dedent(match.group(1)))
+
+# LINE PARSE, NOT A REGEX OVER THE FILE. The previous pattern combined a lazy
+# `.*?` with an end-of-input lookahead, which backtracks exponentially as the
+# workflow grows; it hung this test instead of failing it.
+def is_boundary(line):
+    return line.startswith('      - name:') or re.match(r'^  [a-z][a-z-]*:', line)
+
+run_at = None
+for i in range(start + 1, len(lines)):
+    if lines[i] == '        run: |':
+        run_at = i
+        break
+    if is_boundary(lines[i]):
+        break
+if run_at is None:
+    raise SystemExit(
+        "cannot find the run block of the post-run flake.lock assertion in "
+        ".github/workflows/tests-matrix.yml"
+    )
+
+end = len(lines)
+for i in range(run_at + 1, len(lines)):
+    if is_boundary(lines[i]):
+        end = i
+        break
+out.write_text(textwrap.dedent("\n".join(lines[run_at + 1:end])) + "\n")
 PY
 
 workspace="${tmp_dir}/workspace"
@@ -63,8 +83,10 @@ reset_repos() {
     git -C "${repo}" config user.name "lock-readonly test"
   done
   printf '%s\n' '{"nodes":{}}' >"${main}/flake.lock"
-  git -C "${main}" add flake.lock
-  git -C "${main}" commit -qm "tracked lock"
+  mkdir -p "${main}/tests/fixtures/nested"
+  printf '%s\n' '{"nodes":{"nested":{}}}' >"${main}/tests/fixtures/nested/flake.lock"
+  git -C "${main}" add flake.lock tests/fixtures/nested/flake.lock
+  git -C "${main}" commit -qm "tracked locks"
   printf '%s\n' 'flake.lock' >"${sibling}/.gitignore"
   git -C "${sibling}" add .gitignore
   git -C "${sibling}" commit -qm "ignore lock"
@@ -115,9 +137,20 @@ run_check "staged tracked lock" fail
 git -C "${main}" reset -q HEAD -- flake.lock
 git -C "${main}" checkout -q HEAD -- flake.lock
 
+# A fixture flake is a flake too. A root-only pathspec misses a lock written
+# beside a nested flake, which is exactly where an override-input path can point.
+printf '%s\n' '{"nodes":{"nested-worktree":{}}}' >"${main}/tests/fixtures/nested/flake.lock"
+run_check "nested tracked lock" fail
+git -C "${main}" checkout -q HEAD -- tests/fixtures/nested/flake.lock
+
 printf '%s\n' '{"nodes":{"ignored":{}}}' >"${sibling}/flake.lock"
 run_check "untracked ignored sibling lock" fail
 rm -f "${sibling}/flake.lock"
+
+mkdir -p "${sibling}/tests/fixtures/nested"
+printf '%s\n' '{"nodes":{"ignored-nested":{}}}' >"${sibling}/tests/fixtures/nested/flake.lock"
+run_check "untracked ignored nested sibling lock" fail
+rm -f "${sibling}/tests/fixtures/nested/flake.lock"
 
 run_check "clean checkouts after recovery" pass
 
