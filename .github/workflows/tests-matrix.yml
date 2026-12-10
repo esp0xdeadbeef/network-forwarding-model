@@ -2741,6 +2741,15 @@ jobs:
       # latter is invisible in a passing run unless the harness checks it. A path input
       # override must pass --no-write-lock-file (or use a harness that never rewrites the
       # lock); this is the assertion that catches a regression in that rule.
+      #
+      # COMPARE AGAINST HEAD, NOT THE INDEX. `git diff -- flake.lock` only reports an
+      # unstaged change, so a test that staged a rewritten lock passed this assertion.
+      #
+      # DO NOT HIDE IGNORED LOCKS EITHER. Three repositories in this fleet have
+      # gitignored flake.lock at some revisions. `git ls-files --others
+      # --exclude-standard` omits exactly those files, so a generated lock in an
+      # ignored sibling checkout also passed. Any untracked lock here was created by
+      # this job; the checkout itself never ships one.
       - name: "Assert no test rewrote a flake.lock"
         if: always()
         shell: bash
@@ -2751,12 +2760,12 @@ jobs:
           check_lock() {
             local repo="$1" label="$2"
             [[ -d "${repo}/.git" ]] || return 0
-            if ! git -C "${repo}" diff --quiet -- flake.lock 2>/dev/null; then
+            if ! git -C "${repo}" diff --quiet HEAD -- flake.lock 2>/dev/null; then
               echo "::error file=${label}/flake.lock::${label}: the test rewrote a tracked flake.lock"
-              git -C "${repo}" diff -- flake.lock | head -60 || true
+              git -C "${repo}" diff HEAD -- flake.lock | head -60 || true
               failures=$((failures + 1))
             fi
-            if [[ -n "$(git -C "${repo}" ls-files --others --exclude-standard -- flake.lock 2>/dev/null)" ]]; then
+            if [[ -n "$(git -C "${repo}" ls-files --others -- flake.lock 2>/dev/null)" ]]; then
               echo "::error file=${label}/flake.lock::${label}: the test created an untracked flake.lock"
               failures=$((failures + 1))
             fi
