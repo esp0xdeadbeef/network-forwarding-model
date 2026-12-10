@@ -62,21 +62,33 @@ printf '%s\n' '{"inputs":{},"path":"fake"}'
 SH
 chmod +x "${fake_bin}/nix"
 args_file="${tmp_dir}/fallback-args.txt"
-if ! PATH="${fake_bin}:${PATH}" FAKE_NIX_ARGS="${args_file}" \
-     "${helper}" --json "path:${tmp_dir}/not-a-checkout" \
-       --override-input=network-override "path:${override}" >/dev/null; then
-  echo "FAIL fallback: helper did not delegate to nix" >&2
-  exit 1
-fi
-if ! grep -Fx -- --no-write-lock-file "${args_file}" >/dev/null; then
-  echo "FAIL fallback: nix flake archive did not receive --no-write-lock-file" >&2
-  sed 's/^/  /' "${args_file}" >&2
-  exit 1
-fi
-if [[ "$(sed -n '1p' "${args_file}")" != flake || "$(sed -n '2p' "${args_file}")" != archive ]]; then
-  echo "FAIL fallback: helper did not delegate to 'nix flake archive'" >&2
-  sed 's/^/  /' "${args_file}" >&2
-  exit 1
-fi
+check_fallback() {
+  local label="$1"
+  shift
+  : >"${args_file}"
+  if ! PATH="${fake_bin}:${PATH}" FAKE_NIX_ARGS="${args_file}" \
+       "${helper}" --json "path:${tmp_dir}/not-a-checkout" "$@" >/dev/null; then
+    echo "FAIL fallback ${label}: helper did not delegate to nix" >&2
+    exit 1
+  fi
+  if ! grep -Fx -- --no-write-lock-file "${args_file}" >/dev/null; then
+    echo "FAIL fallback ${label}: nix flake archive did not receive --no-write-lock-file" >&2
+    sed 's/^/  /' "${args_file}" >&2
+    exit 1
+  fi
+  if [[ "$(sed -n '1p' "${args_file}")" != flake || "$(sed -n '2p' "${args_file}")" != archive ]]; then
+    echo "FAIL fallback ${label}: helper did not delegate to 'nix flake archive'" >&2
+    sed 's/^/  /' "${args_file}" >&2
+    exit 1
+  fi
+}
+
+# Both spellings must stay read-only on the fallback. The parsing above skips an
+# override's URL; if either spelling regressed, the helper would either answer for
+# the override checkout or delegate without the lock flag.
+check_fallback "--override-input=name" \
+  --override-input=network-override "path:${override}"
+check_fallback "--override-input name" \
+  --override-input network-override "path:${override}"
 
 echo "PASS flake-archive-offline keeps the main ref for path overrides and stays lock-file read-only"
