@@ -86,7 +86,21 @@ in
 }
 HEREDOC_END
 
-eval_json=$(nix eval --json -f "${tmp_dir}/eval.nix" 2>&1 | grep -vF "you don't have Internet access") || fail "eval failed: $eval_json"
+# STDOUT IS THE JSON; STDERR IS DIAGNOSTIC EVIDENCE, NEVER AN INPUT VALUE.
+# The failed log parsed Nix's `warning: you don't have Internet access ...` as JSON and
+# reported `jq: parse error: Invalid numeric literal at line 1, column 8` instead of the
+# evaluation's answer. Filtering that one warning only hid this instance: any other
+# warning would corrupt the value again. Capture stderr separately, replay it for the
+# transcript, and keep the parsed value pure.
+#
+# The eval itself remains offline: CI installs the --offline wrapper on PATH, and this
+# case only imports files from the checkout, so a successful run needs no network.
+eval_err="${tmp_dir}/eval.err"
+if ! eval_json=$(nix eval --json -f "${tmp_dir}/eval.nix" 2>"${eval_err}"); then
+  cat "${eval_err}" >&2
+  fail "eval failed: ${eval_json:-<no stdout>}"
+fi
+cat "${eval_err}" >&2
 
 # P2 - byNode output
 nodeCount=$(echo "$eval_json" | jq '.byNodeKeys | length')
