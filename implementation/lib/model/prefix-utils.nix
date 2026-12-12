@@ -9,6 +9,11 @@ let
   mkConnectedRoute = dst: {
     dst = canonicalCidr dst;
     proto = "connected";
+    # A directly connected prefix is link-scoped. Publishing the scope here is
+    # what lets a renderer install it in a per-interface policy table without
+    # inventing the attribute: a route in the main table gets this from the
+    # kernel, but a policy table does not.
+    scope = "link";
     intent.kind = "connected-reachability";
   };
 
