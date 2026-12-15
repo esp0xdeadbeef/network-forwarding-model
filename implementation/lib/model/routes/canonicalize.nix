@@ -20,9 +20,35 @@ let
     let routeIntent = intent.infer r;
     in if routeIntent == null then "" else toString routeIntent.kind;
 
+  # Dynamic runtime routes carry their destination in `sourceFile`, not `dst`;
+  # the tenant and derivation metadata that identifies the delegated prefix is
+  # part of the route's identity. Omitting it made every delegated return route
+  # on a shared core interface collapse onto one forwarding key during the
+  # emitted-site normalization pass, so all but the first tenant's public /64
+  # silently disappeared (measured on neon: 23 planned core routes became 1).
   forwardingKey =
     r:
-    "${toString (r.dst or "")}|${toString (r.via4 or "")}|${toString (r.via6 or "")}|${toString (r.proto or "")}|${intentKey r}|${toString (r.overlay or "")}|${toString (r.peerSite or "")}|${builtins.toJSON (r.lane or null)}|${toString (r.reason or "")}";
+    builtins.toJSON [
+      (toString (r.dst or ""))
+      (toString (r.via4 or ""))
+      (toString (r.via6 or ""))
+      (toString (r.proto or ""))
+      (intentKey r)
+      (toString (r.overlay or ""))
+      (toString (r.peerSite or ""))
+      (r.lane or null)
+      (toString (r.reason or ""))
+      (toString (r.sourceFile or ""))
+      (toString (r.tenant or r.netName or ""))
+      (toString (r.prefixName or ""))
+      (toString (r.delegatedPrefixLength or ""))
+      (toString (r.perTenantPrefixLength or ""))
+      (toString (r.slot or ""))
+      (toString (r.prefixPostfix or ""))
+      (toString ((r.intent or {}).accessNode or ""))
+      (toString ((r.intent or {}).source or ""))
+      (toString (r.authorityClass or ""))
+    ];
 
   canonicalize =
     prev0: next0:
