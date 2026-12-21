@@ -23,6 +23,7 @@ rec {
       relationIds ? null,
       direction ? null,
       returnBehavior ? null,
+      liveness ? false,
     }:
     let
       via4 = if epTo ? addr4 && epTo.addr4 != null then helpers.stripMask epTo.addr4 else null;
@@ -33,7 +34,13 @@ rec {
         route
         // lib.optionalAttrs (relationIds != null && relationIds != [ ]) { inherit relationIds; }
         // lib.optionalAttrs (direction != null) { inherit direction; }
-        // lib.optionalAttrs (returnBehavior != null) { inherit returnBehavior; };
+        // lib.optionalAttrs (returnBehavior != null) { inherit returnBehavior; }
+        // lib.optionalAttrs (liveness == true) {
+          liveness = {
+            required = true;
+            controlPlaneTrafficType = "bfd";
+          };
+        };
     in
     {
       routes4 =
@@ -131,6 +138,7 @@ rec {
       relationIds ? null,
       direction ? null,
       returnBehavior ? null,
+      liveness ? false,
     }:
     let
       linkObj = links.${linkName};
@@ -145,6 +153,7 @@ rec {
           relationIds
           direction
           returnBehavior
+          liveness
           ;
         epTo = link.getEp linkName linkObj peerNodeName;
       };

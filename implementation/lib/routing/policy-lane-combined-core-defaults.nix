@@ -24,6 +24,14 @@ let
   inherit (selectorCoreLink)
     coreEpForUplink
     ;
+
+  behaviorsOf =
+    topo: nodeName:
+    if builtins.isString nodeName && builtins.isAttrs (topo.nodes or null) then
+      let node = (topo.nodes or { }).${nodeName} or { }; in
+      if builtins.isList (node.behaviors or null) then node.behaviors else [ ]
+    else
+      [ ];
 in
 rec {
   # The upstream-selector is the role that owns the multi-WAN choice, so it
@@ -134,6 +142,8 @@ rec {
           # one of the scope's lanes and every lane must reach every selected
           # exit. This is the selector's own selection authority, not a route
           # copied into an unrelated sibling lane (FS-315).
+          accessNode =
+            toString ((laneMeta links.${builtins.head accessUplinkEntry.group}).access or access);
           routes =
             if coreEntries4 == [ ] && coreEntries6 == [ ] then
               {
@@ -160,6 +170,7 @@ rec {
                 inherit relationIds;
                 direction = "outbound";
                 returnBehavior = "symmetric";
+                liveness = builtins.elem "liveness" (behaviorsOf topo accessNode);
               };
         in
         builtins.foldl' (

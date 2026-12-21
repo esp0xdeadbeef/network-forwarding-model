@@ -24,6 +24,14 @@ let
     coreEpForUplink
     uplinkHasExecutableDefault
     ;
+
+  behaviorsOf =
+    topo: nodeName:
+    if builtins.isString nodeName && builtins.isAttrs (topo.nodes or null) then
+      let node = (topo.nodes or { }).${nodeName} or { }; in
+      if builtins.isList (node.behaviors or null) then node.behaviors else [ ]
+    else
+      [ ];
 in
 rec {
   policyLaneCoreDefaultPlan =
@@ -96,6 +104,7 @@ rec {
                 returnBehavior =
                   defaultRoutePolicy.returnBehaviorForAccessUplink topo (laneAccessNodeName policyLink)
                     uplinkName;
+                liveness = builtins.elem "liveness" (behaviorsOf topo (laneAccessNodeName policyLink));
               };
         in
         acc
