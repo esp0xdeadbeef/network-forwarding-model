@@ -6,9 +6,11 @@ workspace_root="$(cd "${repo_root}/.." && pwd)"
 tmp="$(mktemp -d "${TMPDIR:-/var/tmp}/forwarding-contract.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
+example_dir="${workspace_root}/network-labs/examples/single-wan-uplink-static-egress"
+
 cat > "${tmp}/check.nix" <<'NIX'
 lib: let
-  intentPath = "/home/deadbeef/github/network-labs/examples/single-wan-uplink-static-egress/intent.nix";
+  intentPath = builtins.getEnv "FORWARDING_TEST_INTENT_PATH";
   model = lib.buildFromCompilerInputPath intentPath;
   again = lib.buildFromCompilerInputPath intentPath;
   site = model.enterprise.esp0xdeadbeef.site.site-a;
@@ -44,7 +46,7 @@ in {
 }
 NIX
 
-result="$(nix eval --extra-experimental-features 'nix-command flakes' --impure --json --no-write-lock-file \
+result="$(FORWARDING_TEST_INTENT_PATH="${example_dir}/intent.nix" nix eval --extra-experimental-features 'nix-command flakes' --impure --json --no-write-lock-file \
   --override-input network-compiler "path:${workspace_root}/network-compiler" \
   --override-input network-labs "path:${workspace_root}/network-labs" \
   "path:${repo_root}#libBySystem.x86_64-linux" --apply "$(cat "${tmp}/check.nix")" 2>"${tmp}/err")" || { cat "${tmp}/err" >&2; exit 1; }
