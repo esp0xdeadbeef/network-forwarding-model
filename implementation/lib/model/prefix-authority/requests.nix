@@ -83,7 +83,7 @@ let
     in
     {
       id = requestId idx request;
-      gampId = "FS-360-HDS-010-SDS-010-SMS-020";
+      gampId = "FS-360";
       inherit
         allowed
         consumer
@@ -125,7 +125,7 @@ let
     in
     {
       id = requestId idx request;
-      gampId = "FS-360-HDS-010-SDS-010-SMS-030";
+      gampId = "FS-360";
       inherit
         allowed
         reason

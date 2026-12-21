@@ -74,43 +74,43 @@ in
         testedHypothesis = "H2 internal route expansion shared route group planner";
         submoduleRecords = [
           {
-            id = "FS-940-HDS-010-SDS-020-SMS-020";
+            id = "FS-940";
             name = "route-atom-index";
             claimsRouteAtomAuthority = true;
             recordCount = builtins.length (rows.entriesByKind or [ ]);
           }
           {
-            id = "FS-940-HDS-010-SDS-020-SMS-030";
+            id = "FS-940";
             name = "source-eligibility-matrix";
             claimsRouteAtomAuthority = false;
             recordCount = builtins.length (builtins.attrNames (rows.remoteGroups or { }));
           }
           {
-            id = "FS-940-HDS-010-SDS-020-SMS-040";
+            id = "FS-940";
             name = "next-hop-equivalence-table";
             claimsRouteAtomAuthority = false;
             recordCount = baseDiagnostics.nextHopIdentities or 0;
           }
           {
-            id = "FS-940-HDS-010-SDS-020-SMS-050";
+            id = "FS-940";
             name = "forwarding-equivalence-group-planner";
             claimsRouteAtomAuthority = false;
             recordCount = builtins.length routeRows;
           }
           {
-            id = "FS-940-HDS-010-SDS-020-SMS-060";
+            id = "FS-940";
             name = "route-exception-layer";
             claimsRouteAtomAuthority = false;
             recordCount = exceptionDiagnostics.totalRows or 0;
           }
           {
-            id = "FS-940-HDS-010-SDS-020-SMS-070";
+            id = "FS-940";
             name = "one-pass-route-materializer";
             claimsRouteAtomAuthority = false;
             recordCount = baseDiagnostics.materializedRouteRows or 0;
           }
           {
-            id = "FS-940-HDS-010-SDS-020-SMS-080";
+            id = "FS-940";
             name = "route-cardinality-equivalence-diagnostics";
             claimsRouteAtomAuthority = false;
             recordCount = (baseDiagnostics.routeAtoms.tenant or 0) + (baseDiagnostics.routeAtoms.overlay or 0) + (baseDiagnostics.routeAtoms.p2p or 0);

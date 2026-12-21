@@ -99,7 +99,7 @@
       inherit remoteGroups;
       diagnostics = {
         routeAtomIndex = {
-          sms = "FS-940-HDS-010-SDS-020-SMS-020";
+          sms = "FS-940";
           authority = "site-plan/source-rows";
           builtBeforeRouteRows = true;
           atomCount = builtins.length entriesByKind;
@@ -125,7 +125,7 @@
           ];
         };
         sourceEligibilityMatrix = {
-          sms = "FS-940-HDS-010-SDS-020-SMS-030";
+          sms = "FS-940";
           authority = "site-plan/source-rows";
           groupedOncePerSite = true;
           keyFields = [

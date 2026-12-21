@@ -1,5 +1,5 @@
 { lib, self ? { outPath = ./.; }, ... }:
-# FS-500-HDS-010-SDS-010-SMS-010: Traffic path validation against
+# FS-500: Traffic path validation against
 # communication contract.  Validates:
 # - SN1: relationId must exist in allowedRelations or relations
 # - SN2: path action must match relation action

@@ -1,1 +1,0 @@
-../shared/FS-410-HDS-010-SDS-010-SMS-010-2.sh

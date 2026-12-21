@@ -1,7 +1,7 @@
 { lib }:
 
 let
-  # Fields that belong to the route selection key per SMS FS-315-HDS-010-SDS-010-SMS-010.
+  # Fields that belong to the route selection key per SMS FS-315.
   # The key identifies a route selection independent of how it is reached.
   selectionKeyAttrs = [
     "dst"

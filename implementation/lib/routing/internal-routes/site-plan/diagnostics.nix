@@ -90,7 +90,7 @@ in
         ;
       exactDeduplicationCount = countDiagnostic "exactDeduplicationCount";
       materializer = {
-        sms = "FS-940-HDS-010-SDS-020-SMS-070";
+        sms = "FS-940";
         source = "finished-site-plan";
         perInterfaceNormalizationAuthoritative = false;
         routeRows = builtins.length routeRows;
@@ -102,7 +102,7 @@ in
           ;
       };
       nextHopEquivalence = {
-        sms = "FS-940-HDS-010-SDS-020-SMS-040";
+        sms = "FS-940";
         resolvedOncePerDistinctTuple = true;
         keyFields = [
           "sourceNode"
@@ -121,7 +121,7 @@ in
         entries = map (row: row.equivalenceKey or { }) routeRows;
       };
       forwardingEquivalencePlanner = {
-        sms = "FS-940-HDS-010-SDS-020-SMS-050";
+        sms = "FS-940";
         source = "route-atom-index-and-next-hop-equivalence";
         routeRows = builtins.length routeRows;
         preservesSelectedScopes = selectedScopeGroups > 0;
@@ -146,7 +146,7 @@ in
         ];
       };
       routeExceptionLayer = {
-        sms = "FS-940-HDS-010-SDS-020-SMS-060";
+        sms = "FS-940";
         source = "after-forwarding-equivalence-groups";
         mutatesCommonGroups = false;
         inherit p2pExactGroups runtimeSourceFileGroups selectedScopeGroups;
@@ -178,7 +178,7 @@ in
             builtins.throw "diagnostic.route-cardinality-proof-error"
         else
           {
-            sms = "FS-940-HDS-010-SDS-020-SMS-080";
+            sms = "FS-940";
             routeAtomCount = builtins.length (
               builtins.concatLists (map (row: ((row.equivalenceKey or { }).routeAtomIds or [ ])) routeRows)
             );

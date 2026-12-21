@@ -161,7 +161,7 @@ in
           allSourcePrefixes = sortedUnique (
             map (tenantName: tenantPrefixes.${tenantName} or null) sourceTenantNames
           );
-          # FS-380-HDS-010-SDS-010-SMS-040: filter out host-only-provider-prefix
+          # FS-380: filter out host-only-provider-prefix
           sourcePrefixes = builtins.filter (
             p: !(isHostOnlyProviderPrefix tenantPrefixOwners p)
           ) allSourcePrefixes;

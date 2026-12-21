@@ -61,7 +61,7 @@ let
       cat = authorityClassCategory authorityClass;
       family = e.family or null;
       hostOnlyLength = if family == 4 then 32 else 128;
-      # FS-350-HDS-010-SDS-010-SMS-030: a host-only /32 or /128 runtime prefix is
+      # FS-350: a host-only /32 or /128 runtime prefix is
       # an overlay participant address, not a delegated tenant prefix. It
       # legitimately carries host-only-provider-prefix authority alongside a
       # runtime-routed-prefix kind, so it is not an authority-class conflict.

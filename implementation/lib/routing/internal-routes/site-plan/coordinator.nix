@@ -1,7 +1,7 @@
 { }:
 
 let
-  smsRoot = "FS-940-HDS-010-SDS-020";
+  smsRoot = "FS-940";
 
   expectedSubmodules = [
     { id = "${smsRoot}-SMS-020"; name = "route-atom-index"; }
@@ -61,23 +61,23 @@ in
     let
       _hypothesis = require (
         builtins.isString testedHypothesis && testedHypothesis != ""
-      ) "FS-940-HDS-010-SDS-020-SMS-010 coordinator: missing tested hypothesis";
+      ) "FS-940 coordinator: missing tested hypothesis";
 
       missing = missingIds submoduleRecords;
       _missing = require (
         missing == [ ]
-      ) "FS-940-HDS-010-SDS-020-SMS-010 coordinator: missing required submodule output ${builtins.concatStringsSep "," missing}";
+      ) "FS-940 coordinator: missing required submodule output ${builtins.concatStringsSep "," missing}";
 
       order = orderFailures submoduleRecords;
       firstOrderFailure = if order == [ ] then null else builtins.head order;
       _order = require (
         order == [ ]
-      ) "FS-940-HDS-010-SDS-020-SMS-010 coordinator: out-of-order submodule output at position ${toString firstOrderFailure.position}; expected ${firstOrderFailure.expected}, got ${toString firstOrderFailure.actual}";
+      ) "FS-940 coordinator: out-of-order submodule output at position ${toString firstOrderFailure.position}; expected ${firstOrderFailure.expected}, got ${toString firstOrderFailure.actual}";
 
       routeAtomAuthorities = authoritativeRouteAtomRecords submoduleRecords;
       _authority = require (
         listLength routeAtomAuthorities == 1
-      ) "FS-940-HDS-010-SDS-020-SMS-010 coordinator: conflicting route atom authority surfaces";
+      ) "FS-940 coordinator: conflicting route atom authority surfaces";
 
       records =
         map

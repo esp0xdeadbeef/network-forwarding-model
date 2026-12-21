@@ -60,7 +60,7 @@ let
               builtins.isAttrs publicIngressAuthority && publicIngressAuthority ? returnBehavior;
             nested = if nestedPresent then publicIngressAuthority.returnBehavior else null;
             validReturnBehavior = value: builtins.isString value && value != "";
-            # FS-180-HDS-010-SDS-010-SMS-040 Negative case 3: the recognized
+            # FS-180 Negative case 3: the recognized
             # return-behavior vocabulary. Values outside this set (e.g.
             # "asymmetric", "hairpin", "unknown") must be rejected with a
             # diagnostic naming the value and relation ID, never silently
@@ -68,10 +68,10 @@ let
             recognizedReturnBehaviors = [ "symmetric" "one-way" "stateful-return" ];
             recognizedReturnBehavior = value: builtins.elem value recognizedReturnBehaviors;
             fail = reason:
-              throw "FS-180-HDS-010-SDS-010-SMS-010: allow relation '${relationId}' ${reason}";
+              throw "FS-180: allow relation '${relationId}' ${reason}";
             failUnrecognized = position: value:
-              throw "FS-180-HDS-010-SDS-010-SMS-040: allow relation '${relationId}' has an unrecognized ${position} returnBehavior '${value}'; recognized values: ${builtins.concatStringsSep ", " recognizedReturnBehaviors}";
-            # FS-230-HDS-010-SDS-010-SMS-020: preserve the structured
+              throw "FS-180: allow relation '${relationId}' has an unrecognized ${position} returnBehavior '${value}'; recognized values: ${builtins.concatStringsSep ", " recognizedReturnBehaviors}";
+            # FS-230: preserve the structured
             # public-ingress translation/source-preservation authority instead
             # of leaving it opaque. translationMode = "none" is an explicit
             # no-translation decision; any translation-capable mode must bind an
@@ -86,7 +86,7 @@ let
             recognizedSourcePreservations = [ "preserve-source" "provider-napt" "rewritten" ];
             translationCapableMode = value: value != "none";
             failTranslation = reason:
-              throw "FS-230-HDS-010-SDS-010-SMS-020: allow relation '${relationId}' ${reason}";
+              throw "FS-230: allow relation '${relationId}' ${reason}";
           in
           if (rel.action or null) != "allow" then
             rel

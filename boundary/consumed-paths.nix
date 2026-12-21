@@ -1,8 +1,8 @@
 # THE CONSUMED-PATH DECLARATION FOR network-forwarding-model.
 #
-# FS-172-HDS-020-SDS-010-SMS-010: every canonical pointer this repository reads is
+# FS-172: every canonical pointer this repository reads is
 # declared, and every declared pointer is read. The audit is
-# `tests/FS-172-HDS-020-SDS-010-SMS-010-boundary-manifest.sh`.
+# `tests/FS-172.sh`.
 #
 # THE READER IS `lib/boundary/compiler-input.nix`. The pipeline under
 # `implementation/` is not the audited source, so it does not read the canonical
@@ -12,7 +12,7 @@
 # AUTHORED FROM THE FS ROWS THIS REPOSITORY IMPLEMENTS, NOT FROM WHAT THE CODE
 # READS. A declaration copied out of the source describes the current
 # implementation, which is what the audit exists to constrain; adding a path to
-# silence the audit is a lie about the boundary (FS-172-HDS-020-SDS-010-SMS-010).
+# silence the audit is a lie about the boundary (FS-172).
 #
 # Entries are EXACT dotted pointers. A wildcard, bracket, prefix or bare section
 # name is not a declaration and fails as BOUNDARY_CONTRACT_WIDENED.

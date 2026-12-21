@@ -17,7 +17,7 @@ in
       links = topo.links or { };
       laneKey = entry: laneAddressKey entry.family entry.dst;
 
-      # FS-260 / FS-260-HDS-010-SDS-010-SMS-050: a point-to-point lane address
+      # FS-260 / FS-260: a point-to-point lane address
       # is directly connected state. The link that carries it is the authority
       # for who may hold a route to it: the members of that link, and nobody
       # else. The link is derived from the topology endpoint that carries the

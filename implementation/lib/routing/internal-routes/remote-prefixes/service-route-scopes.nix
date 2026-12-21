@@ -143,7 +143,7 @@ in
             [ ]
           else
             let
-              # FS-540-HDS-010-SDS-010-SMS-040: the requester's reachability to the
+              # FS-540: the requester's reachability to the
               # resolver is keyed by the requester's own lane. An uplink is a
               # refinement that only exists when the relation declares one
               # (an `external` source); a tenant-set requester has no such
@@ -161,7 +161,7 @@ in
                     map
                       (uplink: {
                         inherit access owner serviceName;
-                        # FS-260-HDS-010-SDS-010-SMS-050: the compiled traffic path is the
+                        # FS-260: the compiled traffic path is the
                         # traversal authority. Carry its node sequence so the
                         # route resolver takes the staged next hop (policy on
                         # the upward leg, the destination lane on the downward

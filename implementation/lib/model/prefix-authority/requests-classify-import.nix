@@ -70,7 +70,7 @@ let
       conflictType = fieldOrNull request [ "conflictType" "routeConflictType" ];
       conflictSource = fieldOrNull request [ "conflictSource" "conflictingSource" ];
       authorityFreeRouteAsAllowed = (request.authorityFreeRouteAsAllowed or false) == true;
-      gampId = toString (request.gampId or "FS-480-HDS-010-SDS-010-SMS-020");
+      gampId = toString (request.gampId or "FS-480");
       allowedPrefixMatch = routePrefix != null && builtins.elem (toString routePrefix) allowedPrefixes;
       sourceAllowed = sourcePeerOrProvider != null && builtins.elem (toString sourcePeerOrProvider) allowedSources;
       purposeAllowed = routePurpose != null && builtins.elem (toString routePurpose) allowedPurposes;

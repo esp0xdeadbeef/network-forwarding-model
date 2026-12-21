@@ -3,7 +3,7 @@
   ...
 }:
 
-# FS-260-HDS-010-SDS-010-SMS-050.
+# FS-260.
 #
 # A point-to-point lane address (/31, or /127 for IPv6) is directly connected
 # state: it is the identity of one wire, and only the two nodes that wire joins

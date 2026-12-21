@@ -35,7 +35,7 @@ let
   # every field this layer needs (relations, topology, transport overlays,
   # addressPools, dns); a missing field is an upstream canonical-contract gap,
   # not a license to read raw intent.
-  # FS-173-HDS-010-SDS-010-SMS-020: the allowed input class is closed. The
+  # FS-173: the allowed input class is closed. The
   # forwarding model consumes compiler output (or the normalized enterprise form
   # that IS this layer's output). A raw intent, an inventory tree, or a renderer
   # artifact used to fall through to `{ }` and produce an empty model, which is

@@ -1,6 +1,6 @@
 # THE CANONICAL-INPUT BOUNDARY FOR network-forwarding-model.
 #
-# FS-172-HDS-020-SDS-010-SMS-010: the consumed-path declaration is only a proof
+# FS-172: the consumed-path declaration is only a proof
 # if one named place actually reads the canonical input, and that place is the
 # subject of the audit. The repository's pipeline lives under `implementation/`,
 # which the fleet audit does not scan; this module is the production reader for
@@ -12,7 +12,7 @@
 # input carries it. A field this layer does not declare is not copied, so a
 # later stage cannot read an undeclared canonical fact from the input. A missing
 # required fact still fails in the stage that owns it; nothing here supplies a
-# value (FS-172-HDS-020-SDS-010-SMS-010, FS-172).
+# value (FS-172, FS-172).
 { lib, self ? { outPath = ./.; }, ... }:
 
 let

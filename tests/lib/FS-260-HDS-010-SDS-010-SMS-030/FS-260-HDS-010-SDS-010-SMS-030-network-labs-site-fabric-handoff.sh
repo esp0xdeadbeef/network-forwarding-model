@@ -1,1 +1,0 @@
-../shared/FS-260-HDS-010-SDS-010-SMS-020-network-labs-site-fabric-handoff.sh
