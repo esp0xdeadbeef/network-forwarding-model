@@ -9,8 +9,43 @@
 let
   link = import (self.outPath + "/implementation/lib/topology/link-utils.nix") { inherit lib self; };
   helpers = import ./static-helpers.nix { inherit lib self; };
+
+  livenessFor =
+    topo: nodeName:
+    let
+      nodes = topo.nodes or { };
+      node = if builtins.isString nodeName && builtins.isAttrs nodes then nodes.${nodeName} or { } else { };
+      behaviors = if builtins.isList (node.behaviors or null) then node.behaviors else [ ];
+      communicationContract = topo.communicationContract or { };
+      trafficTypes =
+        if builtins.isAttrs communicationContract && builtins.isList (communicationContract.trafficTypes or null) then
+          communicationContract.trafficTypes
+        else
+          [ ];
+      declaredNames = builtins.filter builtins.isString (
+        map (t: if builtins.isAttrs t then t.name or null else null) trafficTypes
+      );
+      controlPlaneTrafficType =
+        if builtins.elem "bfd" declaredNames then
+          "bfd"
+        else if builtins.elem "liveness" declaredNames then
+          "liveness"
+        else
+          null;
+    in
+    if !(builtins.elem "liveness" behaviors) then
+      null
+    else if controlPlaneTrafficType == null then
+      throw "FS-483: scope '${toString nodeName}' requires liveness but declares no 'liveness' or 'bfd' control-plane traffic type"
+    else
+      {
+        required = true;
+        inherit controlPlaneTrafficType;
+      };
 in
 rec {
+  inherit livenessFor;
+
   mkDefaultRoutes =
     {
       epTo,
@@ -23,7 +58,7 @@ rec {
       relationIds ? null,
       direction ? null,
       returnBehavior ? null,
-      liveness ? false,
+      liveness ? null,
     }:
     let
       via4 = if epTo ? addr4 && epTo.addr4 != null then helpers.stripMask epTo.addr4 else null;
@@ -35,12 +70,7 @@ rec {
         // lib.optionalAttrs (relationIds != null && relationIds != [ ]) { inherit relationIds; }
         // lib.optionalAttrs (direction != null) { inherit direction; }
         // lib.optionalAttrs (returnBehavior != null) { inherit returnBehavior; }
-        // lib.optionalAttrs (liveness == true) {
-          liveness = {
-            required = true;
-            controlPlaneTrafficType = "bfd";
-          };
-        };
+        // lib.optionalAttrs (liveness != null) { inherit liveness; };
     in
     {
       routes4 =
@@ -138,7 +168,7 @@ rec {
       relationIds ? null,
       direction ? null,
       returnBehavior ? null,
-      liveness ? false,
+      liveness ? null,
     }:
     let
       linkObj = links.${linkName};

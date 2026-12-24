@@ -13,7 +13,7 @@ let
   routeBuilder = import ./lane-default-route-builder.nix { inherit lib self; };
   laneMetadata = import ./lane-metadata.nix { inherit lib self; };
   selectorCoreLink = import ./selector-core-link.nix { inherit lib self; };
-  inherit (routeBuilder) mkMultipathDefaultRoutes;
+  inherit (routeBuilder) mkMultipathDefaultRoutes livenessFor;
   inherit (laneMetadata)
     defaultMetricForUplinks
     laneAccessNodeName
@@ -25,13 +25,6 @@ let
     coreEpForUplink
     ;
 
-  behaviorsOf =
-    topo: nodeName:
-    if builtins.isString nodeName && builtins.isAttrs (topo.nodes or null) then
-      let node = (topo.nodes or { }).${nodeName} or { }; in
-      if builtins.isList (node.behaviors or null) then node.behaviors else [ ]
-    else
-      [ ];
 in
 rec {
   # The upstream-selector is the role that owns the multi-WAN choice, so it
@@ -170,7 +163,7 @@ rec {
                 inherit relationIds;
                 direction = "outbound";
                 returnBehavior = "symmetric";
-                liveness = builtins.elem "liveness" (behaviorsOf topo accessNode);
+                liveness = livenessFor topo accessNode;
               };
         in
         builtins.foldl' (

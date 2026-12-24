@@ -13,7 +13,7 @@ let
   routeBuilder = import ./lane-default-route-builder.nix { inherit lib self; };
   laneMetadata = import ./lane-metadata.nix { inherit lib self; };
   selectorCoreLink = import ./selector-core-link.nix { inherit lib self; };
-  inherit (routeBuilder) mkDefaultRoutes;
+  inherit (routeBuilder) mkDefaultRoutes livenessFor;
   inherit (laneMetadata)
     defaultMetricForLane
     hasUplinkLane
@@ -25,13 +25,6 @@ let
     uplinkHasExecutableDefault
     ;
 
-  behaviorsOf =
-    topo: nodeName:
-    if builtins.isString nodeName && builtins.isAttrs (topo.nodes or null) then
-      let node = (topo.nodes or { }).${nodeName} or { }; in
-      if builtins.isList (node.behaviors or null) then node.behaviors else [ ]
-    else
-      [ ];
 in
 rec {
   policyLaneCoreDefaultPlan =
@@ -104,7 +97,7 @@ rec {
                 returnBehavior =
                   defaultRoutePolicy.returnBehaviorForAccessUplink topo (laneAccessNodeName policyLink)
                     uplinkName;
-                liveness = builtins.elem "liveness" (behaviorsOf topo (laneAccessNodeName policyLink));
+                liveness = livenessFor topo (laneAccessNodeName policyLink);
               };
         in
         acc
